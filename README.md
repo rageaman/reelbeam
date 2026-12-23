@@ -85,6 +85,10 @@ Only share files with people you trust.
 
 <div align="center">
 
+<table>
+  <tr>
+    <td align="center">
+
 ### 👨‍💻 Author
 
 **[Aman Kumar](https://github.com/rageaman)**
@@ -93,6 +97,8 @@ Only share files with people you trust.
 
 **[MIT License](LICENSE)**
 
-Made with ❤️ for easy device-to-device sharing.
+    </td>
+  </tr>
+</table>
 
 </div>
