@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#111216" id="meta-theme-color" />
+    <title>Reelbeam — Instant Peer-to-Peer Streaming</title>
+    <meta name="description" content="Stream any local video, audio, or file directly between devices using a 4-digit code over WebRTC. Zero uploads, zero servers." />
+    <meta property="og:title" content="Reelbeam — Instant Peer-to-Peer Streaming" />
+    <meta property="og:description" content="Choose a file on one device and enter the 4-digit code on another to stream instantly over WebRTC." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('reelbeam_theme') || 'system';
+          var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', dark ? '#111216' : '#f0f4f9');
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Clean Stock Android Top App Bar (no Server / Join links here) -->
+      <header class="topbar" id="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-circle-btn hidden" id="btn-top-back" aria-label="Go back">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+          </button>
+          <a href="./" class="brand" id="nav-brand">Reelbeam</a>
+        </div>
+        <span class="topbar-page-title hidden" id="topbar-page-title"></span>
+      </header>
+
+      <main class="main-content" id="main-content">
+        <!-- ===================== HOME VIEW (Bottom-aligned Google Password Manager Style) ===================== -->
+        <section id="view-home" class="view is-active" aria-label="Home">
+          <div class="m3-container home-container">
+            <div class="home-header">
+              <div class="home-emblem" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none" />
+                </svg>
+              </div>
+              <h1 class="home-title">Reelbeam</h1>
+              <p class="home-subtitle">Share any video, audio, or file directly between devices with a 4-digit code.</p>
+            </div>
+
+            <!-- Primary Actions Anchored Lower in Thumb Zone -->
+            <div class="home-bottom-dock">
+              <div class="m3-group" role="navigation" aria-label="Main actions">
+                <button type="button" class="m3-row m3-row-action" id="home-btn-server">
+                  <span class="m3-row-icon m3-icon-primary" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                  </span>
+                  <span class="m3-row-body">
+                    <span class="m3-row-title">Server</span>
+                    <span class="m3-row-desc">Drop or choose a file to share a 4-digit code</span>
+                  </span>
+                  <span class="m3-chevron" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </span>
+                </button>
+
+                <button type="button" class="m3-row m3-row-action" id="home-btn-join">
+                  <span class="m3-row-icon m3-icon-tonal" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="5" width="18" height="14" rx="3" />
+                      <polygon points="10 9.5 15.5 12 10 14.5 10 9.5" fill="currentColor" stroke="none" />
+                    </svg>
+                  </span>
+                  <span class="m3-row-body">
+                    <span class="m3-row-title">Join</span>
+                    <span class="m3-row-desc">Enter a 4-digit code to play instantly</span>
+                  </span>
+                  <span class="m3-chevron" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== SERVER (HOST) VIEW ===================== -->
+        <section id="view-server" class="view" aria-label="Server mode">
+          <div class="m3-container m3-container-wide view-bottom-flow">
+            <!-- Server Empty / Dropzone State -->
+            <div id="host-drop-state" class="server-drop-wrap">
+              <div
+                class="dropzone"
+                id="dropzone"
+                role="button"
+                tabindex="0"
+                aria-label="Drag and drop any file or click Choose file"
+              >
+                <input type="file" id="video-file-input" class="sr-only" />
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <h1 class="server-title">Drag &amp; drop a file</h1>
+                <p class="server-desc">
+                  Works with all video, audio, and file formats. Nothing is uploaded—only requested bytes are streamed.
+                </p>
+                <div class="dropzone-actions">
+                  <button type="button" class="m3-btn m3-btn-primary" id="btn-pick-file">
+                    Choose file
+                  </button>
+                </div>
+                <p class="dropzone-hint">Video · Audio · Any file · Large files supported</p>
+              </div>
+            </div>
+
+            <!-- Server Active Sharing State -->
+            <div id="host-active-state" class="server-active hidden">
+              <div class="m3-card code-hero-card">
+                <div class="status-row">
+                  <span class="live-dot" id="host-live-dot" data-state="waiting" aria-hidden="true"></span>
+                  <span class="status-label" id="host-conn-status">Generating 4-digit code…</span>
+                </div>
+
+                <p class="code-caption">Enter this code on the other device</p>
+                <div class="room-code-display mono" id="host-peer-code" aria-live="polite">----</div>
+
+                <div class="code-actions">
+                  <button type="button" class="m3-btn m3-btn-primary" id="btn-copy-code">
+                    Copy code
+                  </button>
+                  <button type="button" class="m3-btn m3-btn-tonal" id="btn-regen-link">
+                    New code
+                  </button>
+                  <button type="button" class="m3-btn m3-btn-tonal" id="btn-change-file">
+                    Choose file
+                  </button>
+                </div>
+
+                <p class="keep-open-note">Keep this tab open while streaming.</p>
+              </div>
+
+              <div class="server-active-grid">
+                <div class="m3-group">
+                  <div class="m3-row m3-row-static">
+                    <span class="m3-row-icon m3-icon-tonal" id="host-kind-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="3" />
+                        <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+                      </svg>
+                    </span>
+                    <span class="m3-row-body">
+                      <span class="m3-row-title-sm file-name-wrap" id="host-file-name">file</span>
+                      <span class="m3-row-desc" id="host-file-meta">0 B</span>
+                    </span>
+                  </div>
+
+                  <div class="m3-stats-row">
+                    <div class="m3-stat">
+                      <span class="m3-stat-val mono" id="stat-viewers">0</span>
+                      <span class="m3-stat-label">Viewers</span>
+                    </div>
+                    <div class="m3-stat">
+                      <span class="m3-stat-val mono" id="stat-bytes">0 B</span>
+                      <span class="m3-stat-label">Sent</span>
+                    </div>
+                    <div class="m3-stat">
+                      <span class="m3-stat-val mono" id="stat-rate">0.0 MB/s</span>
+                      <span class="m3-stat-label">Speed</span>
+                    </div>
+                    <div class="m3-stat">
+                      <span class="m3-stat-val mono" id="stat-requests">0</span>
+                      <span class="m3-stat-label">Streams</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="m3-card qr-card">
+                  <div class="qr-frame" id="host-qr-box" aria-label="QR code for this session"></div>
+                  <p class="qr-caption">Or scan to open automatically</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== JOIN VIEW (4-Digit Code Only) ===================== -->
+        <section id="view-join" class="view" aria-label="Join with 4-digit code">
+          <div class="m3-container view-bottom-flow">
+            <div class="m3-card join-card">
+              <div class="join-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="4" />
+                  <circle cx="9.5" cy="10" r="1" fill="currentColor" />
+                  <circle cx="14.5" cy="10" r="1" fill="currentColor" />
+                  <circle cx="9.5" cy="14.5" r="1" fill="currentColor" />
+                  <circle cx="14.5" cy="14.5" r="1" fill="currentColor" />
+                </svg>
+              </div>
+              <h1 class="join-title">Enter 4-digit code</h1>
+              <p class="join-desc">Type the code shown on the Server device to start watching instantly.</p>
+
+              <form id="join-form" class="join-form" novalidate>
+                <div class="pin-row" id="pin-row" role="group" aria-label="4-digit room code">
+                  <input type="text" class="pin-box mono" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1" data-pin="0" />
+                  <input type="text" class="pin-box mono" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit 2" data-pin="1" />
+                  <input type="text" class="pin-box mono" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit 3" data-pin="2" />
+                  <input type="text" class="pin-box mono" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit 4" data-pin="3" />
+                </div>
+
+                <p id="join-error" class="field-error hidden" role="alert"></p>
+
+                <button type="submit" class="m3-btn m3-btn-primary w-full join-submit-btn" id="btn-join-submit">
+                  Play
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== SETTINGS VIEW (Theme + About) ===================== -->
+        <section id="view-settings" class="view" aria-label="Settings">
+          <div class="m3-container view-bottom-flow">
+            <h1 class="settings-heading">Settings</h1>
+
+            <p class="m3-section-label">Appearance</p>
+            <div class="m3-group theme-group" role="radiogroup" aria-label="App theme">
+              <button type="button" class="m3-row m3-row-action theme-option" data-theme-pref="system" role="radio" aria-checked="true">
+                <span class="m3-row-icon m3-icon-muted" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" />
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                  </svg>
+                </span>
+                <span class="m3-row-body">
+                  <span class="m3-row-title-sm">Device default</span>
+                  <span class="m3-row-desc">Matches your device light or dark setting</span>
+                </span>
+                <span class="m3-radio" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" class="m3-row m3-row-action theme-option" data-theme-pref="light" role="radio" aria-checked="false">
+                <span class="m3-row-icon m3-icon-muted" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5" />
+                    <line x1="12" y1="1" x2="12" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="23" />
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    <line x1="1" y1="12" x2="3" y2="12" />
+                    <line x1="21" y1="12" x2="23" y2="12" />
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                  </svg>
+                </span>
+                <span class="m3-row-body">
+                  <span class="m3-row-title-sm">Light</span>
+                  <span class="m3-row-desc">Bright Stock Android surface</span>
+                </span>
+                <span class="m3-radio" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" class="m3-row m3-row-action theme-option" data-theme-pref="dark" role="radio" aria-checked="false">
+                <span class="m3-row-icon m3-icon-muted" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                  </svg>
+                </span>
+                <span class="m3-row-body">
+                  <span class="m3-row-title-sm">Dark</span>
+                  <span class="m3-row-desc">Low-glare dark cinema surface</span>
+                </span>
+                <span class="m3-radio" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <p class="m3-section-label">More</p>
+            <div class="m3-group">
+              <button type="button" class="m3-row m3-row-action" id="btn-open-about">
+                <span class="m3-row-icon m3-icon-tonal" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="16" x2="12" y2="12" />
+                    <line x1="12" y1="8" x2="12.01" y2="8" />
+                  </svg>
+                </span>
+                <span class="m3-row-body">
+                  <span class="m3-row-title-sm">About</span>
+                  <span class="m3-row-desc">Direct connection, formats, and file support</span>
+                </span>
+                <span class="m3-chevron" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== ABOUT VIEW (Inside Settings) ===================== -->
+        <section id="view-about" class="view" aria-label="About Reelbeam">
+          <div class="m3-container view-bottom-flow">
+            <h1 class="settings-heading">About</h1>
+            <p class="m3-section-label">About this connection</p>
+            <div class="m3-group">
+              <div class="m3-row m3-row-static">
+                <span class="m3-row-icon m3-icon-muted" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                </span>
+                <span class="m3-row-body">
+                  <span class="m3-row-title-sm">Direct peer-to-peer</span>
+                  <span class="m3-row-desc">Files stream straight from your device with zero server upload</span>
+                </span>
+              </div>
+              <div class="m3-row m3-row-static">
+                <span class="m3-row-icon m3-icon-muted" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                </span>
+                <span class="m3-row-body">
+                  <span class="m3-row-title-sm">All video, audio &amp; file formats</span>
+                  <span class="m3-row-desc">MP4, MKV, MOV, WebM, AVI, MP3, WAV, FLAC, M4A, or any file</span>
+                </span>
+              </div>
+              <div class="m3-row m3-row-static">
+                <span class="m3-row-icon m3-icon-muted" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
+                </span>
+                <span class="m3-row-body">
+                  <span class="m3-row-title-sm">Large files supported</span>
+                  <span class="m3-row-desc">Streams only requested byte ranges so playback stays smooth</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEWER / PLAYER VIEW ===================== -->
+        <section id="view-viewer" class="view" aria-label="Player">
+          <div class="player-shell" id="player-shell" tabindex="0">
+            <video
+              id="video-el"
+              class="video-el"
+              playsinline
+              webkit-playsinline
+              preload="auto"
+            ></video>
+
+            <!-- Audio Stage -->
+            <div class="audio-stage hidden" id="audio-stage">
+              <div class="audio-disc" id="audio-disc" aria-hidden="true">
+                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18V5l12-2v13" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="18" cy="16" r="3" />
+                </svg>
+              </div>
+              <p class="audio-title" id="audio-title">Audio track</p>
+              <p class="audio-meta" id="audio-meta">Direct stream</p>
+            </div>
+
+            <!-- Generic File Stage -->
+            <div class="file-stage hidden" id="file-stage">
+              <div class="file-stage-icon" aria-hidden="true">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+              </div>
+              <h2 class="file-stage-title" id="file-stage-name">file</h2>
+              <p class="file-stage-meta" id="file-stage-meta">Ready to download directly</p>
+              <button type="button" class="m3-btn m3-btn-primary" id="btn-stage-download">
+                Download file
+              </button>
+            </div>
+
+            <!-- Subtitle Overlay -->
+            <div class="subtitle-overlay" id="subtitle-overlay" aria-live="off">
+              <span class="subtitle-text" id="subtitle-text" data-size="md"></span>
+            </div>
+
+            <!-- Double-Tap Gesture Layer -->
+            <div class="gesture-layer" id="gesture-layer">
+              <div class="tap-zone" id="tap-zone-left" aria-hidden="true">
+                <div class="skip-ripple" id="ripple-left">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 17l-5-5 5-5" />
+                    <path d="M18 17l-5-5 5-5" />
+                  </svg>
+                  <span id="ripple-left-label">-10s</span>
+                </div>
+              </div>
+              <div class="tap-zone" id="tap-zone-right" aria-hidden="true">
+                <div class="skip-ripple" id="ripple-right">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M13 17l5-5-5-5" />
+                    <path d="M6 17l5-5-5-5" />
+                  </svg>
+                  <span id="ripple-right-label">+10s</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Buffering / Error Spinner -->
+            <div class="player-spinner-wrap hidden" id="player-spinner" role="status" aria-live="polite">
+              <div class="spinner" id="spinner-ring" aria-hidden="true"></div>
+              <p class="spinner-text" id="player-spinner-text">Connecting…</p>
+              <div class="spinner-actions">
+                <button type="button" class="m3-btn m3-btn-primary m3-btn-sm hidden" id="btn-viewer-retry">
+                  Retry
+                </button>
+                <button type="button" class="m3-btn m3-btn-tonal m3-btn-sm hidden" id="btn-viewer-fallback-dl">
+                  Download file
+                </button>
+              </div>
+            </div>
+
+            <!-- Resume Playback Banner -->
+            <div class="resume-banner hidden" id="resume-banner" role="dialog" aria-label="Resume playback">
+              <span class="resume-text" id="resume-text">Resume from 00:00?</span>
+              <div class="resume-actions">
+                <button type="button" class="m3-btn m3-btn-primary m3-btn-sm" id="btn-resume-yes">Resume</button>
+                <button type="button" class="m3-btn m3-btn-tonal m3-btn-sm" id="btn-resume-no">Start over</button>
+              </div>
+            </div>
+
+            <!-- Screen Lock Overlay -->
+            <div class="lock-overlay hidden" id="lock-overlay">
+              <button type="button" class="unlock-btn" id="btn-unlock-screen" aria-label="Unlock controls">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <span>Unlock</span>
+              </button>
+            </div>
+
+            <!-- Player Controls Chrome -->
+            <div class="player-chrome" id="player-chrome">
+              <div class="chrome-top">
+                <button type="button" class="ctrl-btn" id="btn-viewer-back" aria-label="Leave player">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12" />
+                    <polyline points="12 19 5 12 12 5" />
+                  </svg>
+                </button>
+                <div class="chrome-title-block">
+                  <div class="chrome-title" id="viewer-title">Connecting…</div>
+                  <div class="chrome-subtitle" id="viewer-subtitle">Direct peer-to-peer</div>
+                </div>
+                <button type="button" class="ctrl-btn" id="btn-download-top" aria-label="Download file" title="Download file">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                </button>
+                <button type="button" class="ctrl-btn" id="btn-lock-screen" aria-label="Lock screen controls" title="Lock controls">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="chrome-center">
+                <button type="button" class="center-btn center-btn-skip" id="btn-skip-back" aria-label="Rewind 10 seconds">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  <span class="skip-sec">10</span>
+                </button>
+
+                <button type="button" class="center-btn center-btn-play" id="btn-center-play" aria-label="Play">
+                  <svg class="icon-play" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="6 4 20 12 6 20 6 4" />
+                  </svg>
+                  <svg class="icon-pause hidden" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16" rx="1" />
+                    <rect x="14" y="4" width="4" height="16" rx="1" />
+                  </svg>
+                </button>
+
+                <button type="button" class="center-btn center-btn-skip" id="btn-skip-fwd" aria-label="Forward 10 seconds">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                    <path d="M21 3v5h-5" />
+                  </svg>
+                  <span class="skip-sec">10</span>
+                </button>
+              </div>
+
+              <div class="chrome-bottom">
+                <div
+                  class="seek-wrap"
+                  id="seek-wrap"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="Seek timeline"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                >
+                  <div class="seek-tooltip mono hidden" id="seek-tooltip">0:00</div>
+                  <div class="seek-track" id="seek-track">
+                    <div class="seek-buffered-layer" id="seek-buffered-layer"></div>
+                    <div class="seek-played" id="seek-played"></div>
+                    <div class="seek-thumb" id="seek-thumb"></div>
+                  </div>
+                </div>
+
+                <div class="controls-row">
+                  <div class="controls-left">
+                    <button type="button" class="ctrl-btn hide-mobile" id="btn-small-play" aria-label="Play or pause">
+                      <svg class="icon-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="6 4 20 12 6 20 6 4" />
+                      </svg>
+                      <svg class="icon-pause hidden" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="4" width="4" height="16" rx="1" />
+                        <rect x="14" y="4" width="4" height="16" rx="1" />
+                      </svg>
+                    </button>
+
+                    <div class="volume-group">
+                      <button type="button" class="ctrl-btn" id="btn-mute" aria-label="Mute">
+                        <svg class="icon-vol-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        </svg>
+                        <svg class="icon-vol-off hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                          <line x1="23" y1="9" x2="17" y2="15" />
+                          <line x1="17" y1="9" x2="23" y2="15" />
+                        </svg>
+                      </button>
+                      <input
+                        type="range"
+                        id="volume-slider"
+                        class="volume-slider"
+                        min="0"
+                        max="1"
+                        step="0.02"
+                        value="1"
+                        aria-label="Volume"
+                      />
+                    </div>
+
+                    <span class="time-display mono" id="time-display">0:00 / 0:00</span>
+                  </div>
+
+                  <div class="controls-right">
+                    <div class="menu-anchor">
+                      <button type="button" class="ctrl-btn ctrl-text-btn" id="btn-subtitles" aria-label="Subtitles" aria-haspopup="true" aria-expanded="false">
+                        CC
+                      </button>
+                      <div class="popover hidden" id="menu-subtitles" role="dialog" aria-label="Subtitle settings">
+                        <div class="popover-header">
+                          <span>Subtitles</span>
+                          <button type="button" class="btn-inline hidden" id="btn-sub-clear">Remove</button>
+                        </div>
+                        <input type="file" id="subtitle-file-input" class="sr-only" accept=".srt,.vtt,.lrc,text/vtt" />
+                        <button type="button" class="m3-btn m3-btn-primary m3-btn-sm w-full" id="btn-load-sub">
+                          Choose subtitle file
+                        </button>
+                        <p class="popover-meta" id="sub-file-label">No subtitle file loaded</p>
+
+                        <div class="popover-row">
+                          <span class="popover-label">Display</span>
+                          <button type="button" class="seg-toggle" id="btn-sub-toggle" disabled>Off</button>
+                        </div>
+
+                        <div class="popover-section">
+                          <span class="popover-label">Size</span>
+                          <div class="segmented" role="group" aria-label="Subtitle size">
+                            <button type="button" class="seg-btn" data-sub-size="sm">S</button>
+                            <button type="button" class="seg-btn is-active" data-sub-size="md">M</button>
+                            <button type="button" class="seg-btn" data-sub-size="lg">L</button>
+                            <button type="button" class="seg-btn" data-sub-size="xl">XL</button>
+                          </div>
+                        </div>
+
+                        <div class="popover-row">
+                          <span class="popover-label">Timing</span>
+                          <div class="offset-ctrl">
+                            <button type="button" class="seg-btn" id="btn-sub-minus" aria-label="Delay subtitles">−0.5s</button>
+                            <span class="mono offset-val" id="sub-offset-val">0.0s</span>
+                            <button type="button" class="seg-btn" id="btn-sub-plus" aria-label="Advance subtitles">+0.5s</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="menu-anchor">
+                      <button type="button" class="ctrl-btn ctrl-text-btn mono" id="btn-speed" aria-label="Playback speed" aria-haspopup="true" aria-expanded="false">
+                        1×
+                      </button>
+                      <div class="popover popover-narrow hidden" id="menu-speed" role="menu" aria-label="Playback speed options">
+                        <button type="button" class="menu-item mono" data-speed="0.5">0.5×</button>
+                        <button type="button" class="menu-item mono" data-speed="0.75">0.75×</button>
+                        <button type="button" class="menu-item mono is-active" data-speed="1">1×</button>
+                        <button type="button" class="menu-item mono" data-speed="1.25">1.25×</button>
+                        <button type="button" class="menu-item mono" data-speed="1.5">1.5×</button>
+                        <button type="button" class="menu-item mono" data-speed="1.75">1.75×</button>
+                        <button type="button" class="menu-item mono" data-speed="2">2×</button>
+                      </div>
+                    </div>
+
+                    <button type="button" class="ctrl-btn" id="btn-pip" aria-label="Picture in picture" title="Picture-in-Picture">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="3" width="20" height="14" rx="2" />
+                        <rect x="12" y="10" width="8" height="6" rx="1" fill="currentColor" stroke="none" />
+                      </svg>
+                    </button>
+
+                    <button type="button" class="ctrl-btn" id="btn-fullscreen" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+                      <svg class="icon-fs-enter" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 3 21 3 21 9" />
+                        <polyline points="9 21 3 21 3 15" />
+                        <line x1="21" y1="3" x2="14" y2="10" />
+                        <line x1="3" y1="21" x2="10" y2="14" />
+                      </svg>
+                      <svg class="icon-fs-exit hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="4 14 10 14 10 20" />
+                        <polyline points="20 10 14 10 14 4" />
+                        <line x1="14" y1="10" x2="21" y2="3" />
+                        <line x1="3" y1="21" x2="10" y2="14" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="viewer-meta-wrap">
+            <div class="viewer-meta-card">
+              <div class="viewer-status-line">
+                <span class="live-dot" id="viewer-live-dot" data-state="waiting" aria-hidden="true"></span>
+                <span id="viewer-conn-text">Connecting…</span>
+              </div>
+              <p class="viewer-file-details" id="viewer-file-details">Waiting for file details…</p>
+            </div>
+            <div class="viewer-shortcuts hide-mobile">
+              <span>Space Play/Pause</span>
+              <span aria-hidden="true">·</span>
+              <span>← / → 10s</span>
+              <span aria-hidden="true">·</span>
+              <span>F Fullscreen</span>
+              <span aria-hidden="true">·</span>
+              <span>M Mute</span>
+              <span aria-hidden="true">·</span>
+              <span>C Subtitles</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Stock Android / Material 3 Bottom Navigation Bar (2 Tabs: Home & Settings) -->
+      <nav class="bottom-nav" id="bottom-nav" aria-label="Bottom navigation">
+        <div class="bottom-nav-inner">
+          <button type="button" class="bnav-item is-active" data-bnav="home" aria-label="Home">
+            <span class="bnav-pill" aria-hidden="true">
+              <svg class="bnav-icon-outline" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z" />
+              </svg>
+              <svg class="bnav-icon-filled" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.2 2.4 10.2a1 1 0 0 0-.4.8v9.5A1.5 1.5 0 0 0 3.5 22H9v-7h6v7h5.5a1.5 1.5 0 0 0 1.5-1.5V11a1 1 0 0 0-.4-.8L12 2.2Z" />
+              </svg>
+            </span>
+            <span class="bnav-label">Home</span>
+          </button>
+
+          <button type="button" class="bnav-item" data-bnav="settings" aria-label="Settings">
+            <span class="bnav-pill" aria-hidden="true">
+              <svg class="bnav-icon-outline" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              <svg class="bnav-icon-filled" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.28 7.28 0 0 0-1.62-.94l-.36-2.54A.49.49 0 0 0 13.92 2h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.58.23-1.12.54-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.7 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.82 14.52a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.4 1.04.71 1.62.94l.36 2.54c.04.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.58-.23 1.12-.54 1.62-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z" />
+              </svg>
+            </span>
+            <span class="bnav-label">Settings</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Material 3 Snackbar / Toast -->
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- PeerJS WebRTC Library -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+      onerror="var s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);"
+    ></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

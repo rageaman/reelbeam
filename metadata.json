@@ -1,0 +1,6 @@
+{
+  "name": "Reelbeam",
+  "description": "Stream local MP4 videos directly between devices via PeerJS WebRTC and Service Worker HTTP Range requests — zero uploads, zero servers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
