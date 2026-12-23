@@ -6,7 +6,7 @@
 
 Share videos, audio, and files directly using a simple 4-digit code — without uploading your files to a cloud storage service.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?style=for-the-badge&logo=vercel)](https://reelbeam.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20Website-black?style=for-the-badge)](https://reelbeamm.vercel.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
 </div>
@@ -22,9 +22,7 @@ Share videos, audio, and files directly using a simple 4-digit code — without 
 
 ## 🚀 Live Demo
 
-Try ReelBeam here:
-
-**[https://reelbeam.vercel.app](https://reelbeam.vercel.app)**
+Open ReelBeam using the **Live Demo** button at the top of this README.
 
 > The live deployment requires a compatible browser and a working connection. WebRTC connectivity may depend on network or browser restrictions.
 
