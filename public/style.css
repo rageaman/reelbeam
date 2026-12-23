@@ -1153,8 +1153,10 @@ body.is-viewer-mode .bottom-nav {
   gap: 12px;
   padding: 20px;
   text-align: center;
-  background: rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(2px);
+  background: transparent;
+  backdrop-filter: none;
+  justify-content: flex-end;
+  padding-bottom: 88px;
 }
 
 .spinner {
