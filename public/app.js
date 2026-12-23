@@ -2229,8 +2229,12 @@
       });
     });
 
+    // Close the playback-speed menu on any tap/click outside the menu itself
+    // or its trigger, including taps on the video/gesture area and player controls.
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.menu-anchor') && !e.target.closest('#gesture-layer')) closeAllMenus();
+      if (!e.target.closest('#menu-speed') && !e.target.closest('#btn-speed')) {
+        closeAllMenus();
+      }
     });
 
     // Keyboard shortcuts
