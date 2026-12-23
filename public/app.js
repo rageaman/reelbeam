@@ -162,8 +162,9 @@
     btnViewerBack: $('btn-viewer-back'),
     viewerTitle: $('viewer-title'),
     viewerSubtitle: $('viewer-subtitle'),
-    btnDownloadTop: $('btn-download-top'),
     btnLockScreen: $('btn-lock-screen'),
+    viewerBottomTitle: $('viewer-bottom-title'),
+    viewerBottomSubtitle: $('viewer-bottom-subtitle'),
 
     btnSkipBack: $('btn-skip-back'),
     btnCenterPlay: $('btn-center-play'),
@@ -183,6 +184,7 @@
 
     btnSubtitles: $('btn-subtitles'),
     menuSubtitles: $('menu-subtitles'),
+    captionTrackOptions: $('caption-track-options'),
     btnSubClear: $('btn-sub-clear'),
     subtitleFileInput: $('subtitle-file-input'),
     btnLoadSub: $('btn-load-sub'),
@@ -196,6 +198,9 @@
     btnSpeed: $('btn-speed'),
     menuSpeed: $('menu-speed'),
     speedItems: Array.from(document.querySelectorAll('[data-speed]')),
+    btnAudioTracks: $('btn-audio-tracks'),
+    menuAudioTracks: $('menu-audio-tracks'),
+    audioTrackOptions: $('audio-track-options'),
 
     btnPip: $('btn-pip'),
     btnFullscreen: $('btn-fullscreen'),
@@ -1469,6 +1474,8 @@
     const summary = `${formatBytes(meta.size)} · ${extLabel}`;
     els.viewerTitle.textContent = meta.name || 'Stream';
     els.viewerSubtitle.textContent = summary;
+    els.viewerBottomTitle.textContent = meta.name || 'Stream';
+    els.viewerBottomSubtitle.textContent = summary;
     els.viewerFileDetails.textContent = `${meta.name} · ${summary}`;
 
     const token = `${meta.size}-${meta.lastModified || 0}`;
@@ -1693,12 +1700,21 @@
     try { localStorage.setItem(SUB_SIZE_KEY, size); } catch (_) {}
   }
 
+  function hasNativeCaptionShowing() {
+    const tracks = els.videoEl.textTracks;
+    if (!tracks) return false;
+    for (let i = 0; i < tracks.length; i++) {
+      if ((tracks[i].kind === 'captions' || tracks[i].kind === 'subtitles') && tracks[i].mode === 'showing') return true;
+    }
+    return false;
+  }
+
   function updateSubControlsUI() {
     const hasSubs = state.subCues.length > 0;
     els.btnSubToggle.disabled = !hasSubs;
     els.btnSubToggle.textContent = state.subEnabled ? 'On' : 'Off';
     els.btnSubToggle.classList.toggle('is-active', state.subEnabled);
-    els.btnSubtitles.classList.toggle('is-active', state.subEnabled);
+    els.btnSubtitles.classList.toggle('is-active', state.subEnabled || hasNativeCaptionShowing());
     els.btnSubClear.classList.toggle('hidden', !hasSubs);
     els.subFileLabel.textContent = hasSubs
       ? `${state.subFileName} (${state.subCues.length} cues)`
@@ -1707,12 +1723,108 @@
     renderActiveSubtitle();
   }
 
+  function appendTrackOption(container, label, isActive, onSelect) {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.className = `menu-item${isActive ? ' is-active' : ''}`;
+    option.setAttribute('role', 'menuitemradio');
+    option.setAttribute('aria-checked', String(isActive));
+    option.textContent = label;
+    option.addEventListener('click', (event) => {
+      event.stopPropagation();
+      onSelect();
+    });
+    container.append(option);
+  }
+
+  function getTrackLabel(track, index, fallback) {
+    return track.label || track.language || `${fallback} ${index + 1}`;
+  }
+
+  function disableNativeCaptions() {
+    const tracks = els.videoEl.textTracks;
+    if (!tracks) return;
+    for (let i = 0; i < tracks.length; i++) {
+      if (tracks[i].kind === 'captions' || tracks[i].kind === 'subtitles') tracks[i].mode = 'disabled';
+    }
+  }
+
+  function updateTrackOptions() {
+    const video = els.videoEl;
+    const audioTracks = video.audioTracks;
+    els.audioTrackOptions.replaceChildren();
+    if (!audioTracks) {
+      const message = document.createElement('p');
+      message.className = 'popover-meta';
+      message.textContent = 'Audio track switching is not supported by this browser.';
+      els.audioTrackOptions.append(message);
+    } else if (audioTracks.length === 0) {
+      const message = document.createElement('p');
+      message.className = 'popover-meta';
+      message.textContent = 'No embedded audio tracks found.';
+      els.audioTrackOptions.append(message);
+    } else {
+      for (let i = 0; i < audioTracks.length; i++) {
+        const track = audioTracks[i];
+        appendTrackOption(els.audioTrackOptions, getTrackLabel(track, i, 'Audio'), track.enabled, () => {
+          for (let j = 0; j < audioTracks.length; j++) audioTracks[j].enabled = j === i;
+          updateTrackOptions();
+          closeAllMenus();
+          revealControls(true);
+        });
+      }
+    }
+
+    const textTracks = video.textTracks;
+    els.captionTrackOptions.replaceChildren();
+    let captionCount = 0;
+    if (textTracks) {
+      for (let i = 0; i < textTracks.length; i++) {
+        const track = textTracks[i];
+        if (track.kind !== 'captions' && track.kind !== 'subtitles') continue;
+        const index = i;
+        captionCount++;
+        appendTrackOption(
+          els.captionTrackOptions,
+          getTrackLabel(track, captionCount - 1, 'Caption'),
+          track.mode === 'showing',
+          () => {
+            for (let j = 0; j < textTracks.length; j++) textTracks[j].mode = j === index ? 'showing' : 'disabled';
+            state.subEnabled = false;
+            updateSubControlsUI();
+            updateTrackOptions();
+            revealControls(false);
+          }
+        );
+      }
+    }
+    if (captionCount === 0) {
+      const message = document.createElement('p');
+      message.className = 'popover-meta';
+      message.textContent = 'No embedded captions found.';
+      els.captionTrackOptions.append(message);
+    } else {
+      const nativeCaptionShowing = hasNativeCaptionShowing();
+      els.btnSubtitles.classList.toggle('is-active', state.subEnabled || nativeCaptionShowing);
+      appendTrackOption(els.captionTrackOptions, 'Off', !nativeCaptionShowing, () => {
+        for (let i = 0; i < textTracks.length; i++) {
+          if (textTracks[i].kind === 'captions' || textTracks[i].kind === 'subtitles') textTracks[i].mode = 'disabled';
+        }
+        updateTrackOptions();
+        revealControls(false);
+      });
+    }
+    if (captionCount === 0) els.btnSubtitles.classList.toggle('is-active', state.subEnabled);
+  }
+
   // ---------------------------------------------------------------------------
   // Player Controls UI
   // ---------------------------------------------------------------------------
   function resetPlayerUI() {
     els.viewerTitle.textContent = 'Connecting…';
     els.viewerSubtitle.textContent = 'Direct peer-to-peer';
+    els.viewerBottomTitle.textContent = 'Connecting…';
+    els.viewerBottomSubtitle.textContent = 'Direct peer-to-peer';
     els.seekPlayed.style.width = '0%';
     els.seekThumb.style.left = '0%';
     els.seekBufferedLayer.innerHTML = '';
@@ -1806,14 +1918,18 @@
   }
 
   function isAnyMenuOpen() {
-    return !els.menuSubtitles.classList.contains('hidden') || !els.menuSpeed.classList.contains('hidden');
+    return !els.menuSubtitles.classList.contains('hidden')
+      || !els.menuSpeed.classList.contains('hidden')
+      || !els.menuAudioTracks.classList.contains('hidden');
   }
 
   function closeAllMenus() {
     els.menuSubtitles.classList.add('hidden');
     els.menuSpeed.classList.add('hidden');
+    els.menuAudioTracks.classList.add('hidden');
     els.btnSubtitles.setAttribute('aria-expanded', 'false');
     els.btnSpeed.setAttribute('aria-expanded', 'false');
+    els.btnAudioTracks.setAttribute('aria-expanded', 'false');
   }
 
   function revealControls(autoHide = true) {
@@ -2092,7 +2208,6 @@
 
     // Viewer actions
     els.btnViewerBack.addEventListener('click', leaveViewerSession);
-    els.btnDownloadTop.addEventListener('click', triggerDirectDownload);
     els.btnStageDownload.addEventListener('click', triggerDirectDownload);
     els.btnViewerFallbackDl.addEventListener('click', triggerDirectDownload);
     els.btnViewerRetry.addEventListener('click', () => {
@@ -2132,11 +2247,21 @@
       hideSpinner();
       updateTimeUI();
       updateBufferedBar();
+      updateTrackOptions();
       checkResumeCandidate();
       if (!state.viewerSaveTimer) {
         state.viewerSaveTimer = setInterval(savePlaybackPosition, 2000);
       }
     });
+    v.addEventListener('loadstart', updateTrackOptions);
+    if (v.textTracks?.addEventListener) {
+      v.textTracks.addEventListener('addtrack', updateTrackOptions);
+      v.textTracks.addEventListener('change', updateTrackOptions);
+    }
+    if (v.audioTracks?.addEventListener) {
+      v.audioTracks.addEventListener('addtrack', updateTrackOptions);
+      v.audioTracks.addEventListener('change', updateTrackOptions);
+    }
     v.addEventListener('timeupdate', updateTimeUI);
     v.addEventListener('progress', updateBufferedBar);
     v.addEventListener('waiting', () => {
@@ -2214,20 +2339,16 @@
       if (!state.isLocked) revealControls(true);
     });
     els.playerShell.addEventListener('mouseleave', () => {
+      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
       if (!els.videoEl.paused && !isAnyMenuOpen() && state.viewerMeta?.kind === 'video') {
         els.playerShell.classList.add('controls-hidden');
       }
     });
 
-    // Double-tap left/right to skip, single-tap toggles controls
+    // Double-tap left/right to skip; a single tap reveals the controls.
     els.gestureLayer.addEventListener('click', (e) => {
       if (state.isLocked) {
         revealControls();
-        return;
-      }
-      if (isAnyMenuOpen()) {
-        closeAllMenus();
-        revealControls(true);
         return;
       }
       const rect = els.gestureLayer.getBoundingClientRect();
@@ -2245,8 +2366,7 @@
         state.lastTapSide = side;
         clearTimeout(state.singleTapTimer);
         state.singleTapTimer = setTimeout(() => {
-          if (els.playerShell.classList.contains('controls-hidden')) revealControls(true);
-          else if (state.viewerMeta?.kind === 'video') els.playerShell.classList.add('controls-hidden');
+          revealControls(true);
         }, 240);
       }
     });
@@ -2328,11 +2448,26 @@
       });
     });
 
+    els.btnAudioTracks.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = els.menuAudioTracks.classList.contains('hidden');
+      closeAllMenus();
+      if (willOpen) {
+        updateTrackOptions();
+        els.menuAudioTracks.classList.remove('hidden');
+        els.btnAudioTracks.setAttribute('aria-expanded', 'true');
+        revealControls(false);
+      } else {
+        revealControls(true);
+      }
+    });
+
     els.btnSubtitles.addEventListener('click', (e) => {
       e.stopPropagation();
       const willOpen = els.menuSubtitles.classList.contains('hidden');
       closeAllMenus();
       if (willOpen) {
+        updateTrackOptions();
         els.menuSubtitles.classList.remove('hidden');
         els.btnSubtitles.setAttribute('aria-expanded', 'true');
         revealControls(false);
@@ -2361,7 +2496,9 @@
         state.subFileName = file.name;
         state.subEnabled = true;
         state.subOffset = 0;
+        disableNativeCaptions();
         updateSubControlsUI();
+        updateTrackOptions();
         showToast(`Loaded ${cues.length} cues`);
       } catch (_) {
         showToast('Could not read subtitle file');
@@ -2371,7 +2508,9 @@
     els.btnSubToggle.addEventListener('click', () => {
       if (state.subCues.length === 0) return;
       state.subEnabled = !state.subEnabled;
+      if (state.subEnabled) disableNativeCaptions();
       updateSubControlsUI();
+      updateTrackOptions();
     });
 
     els.btnSubClear.addEventListener('click', () => {
@@ -2394,7 +2533,7 @@
     });
 
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.menu-anchor')) closeAllMenus();
+      if (!e.target.closest('.menu-anchor') && !e.target.closest('#gesture-layer')) closeAllMenus();
     });
 
     // Keyboard shortcuts
@@ -2446,7 +2585,9 @@
         revealControls();
       } else if (key === 'c' && state.subCues.length > 0) {
         state.subEnabled = !state.subEnabled;
+        if (state.subEnabled) disableNativeCaptions();
         updateSubControlsUI();
+        updateTrackOptions();
         showToast(state.subEnabled ? 'Subtitles on' : 'Subtitles off', 1600);
       }
     });

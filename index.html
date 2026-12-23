@@ -479,13 +479,6 @@
                   <div class="chrome-title" id="viewer-title">Connecting…</div>
                   <div class="chrome-subtitle" id="viewer-subtitle">Direct peer-to-peer</div>
                 </div>
-                <button type="button" class="ctrl-btn" id="btn-download-top" aria-label="Download file" title="Download file">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                </button>
                 <button type="button" class="ctrl-btn" id="btn-lock-screen" aria-label="Lock screen controls" title="Lock controls">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
@@ -583,32 +576,46 @@
 
                   <div class="controls-right">
                     <div class="menu-anchor">
+                      <button type="button" class="ctrl-btn ctrl-text-btn" id="btn-audio-tracks" aria-label="Audio tracks" aria-haspopup="true" aria-expanded="false">
+                        Audio
+                      </button>
+                      <div class="popover popover-track-list hidden" id="menu-audio-tracks" role="menu" aria-label="Audio tracks">
+                        <div class="popover-header">Audio track</div>
+                        <div id="audio-track-options" class="track-options"></div>
+                      </div>
+                    </div>
+                    <div class="menu-anchor">
                       <button type="button" class="ctrl-btn ctrl-text-btn" id="btn-subtitles" aria-label="Subtitles" aria-haspopup="true" aria-expanded="false">
                         CC
                       </button>
                       <div class="popover hidden" id="menu-subtitles" role="dialog" aria-label="Subtitle settings">
                         <div class="popover-header">
-                          <span>Subtitles</span>
+                          <span>Subtitles & captions</span>
                           <button type="button" class="btn-inline hidden" id="btn-sub-clear">Remove</button>
                         </div>
-                        <input type="file" id="subtitle-file-input" class="sr-only" accept=".srt,.vtt,.lrc,text/vtt" />
-                        <button type="button" class="m3-btn m3-btn-primary m3-btn-sm w-full" id="btn-load-sub">
-                          Choose subtitle file
-                        </button>
-                        <p class="popover-meta" id="sub-file-label">No subtitle file loaded</p>
-
-                        <div class="popover-row">
-                          <span class="popover-label">Display</span>
-                          <button type="button" class="seg-toggle" id="btn-sub-toggle" disabled>Off</button>
-                        </div>
-
                         <div class="popover-section">
-                          <span class="popover-label">Size</span>
-                          <div class="segmented" role="group" aria-label="Subtitle size">
-                            <button type="button" class="seg-btn" data-sub-size="sm">S</button>
-                            <button type="button" class="seg-btn is-active" data-sub-size="md">M</button>
-                            <button type="button" class="seg-btn" data-sub-size="lg">L</button>
-                            <button type="button" class="seg-btn" data-sub-size="xl">XL</button>
+                          <span class="popover-label">Video captions</span>
+                          <div id="caption-track-options" class="track-options"></div>
+                        </div>
+                        <div class="popover-section">
+                          <span class="popover-label">External subtitles</span>
+                          <input type="file" id="subtitle-file-input" class="sr-only" accept=".srt,.vtt,.lrc,text/vtt" />
+                          <button type="button" class="m3-btn m3-btn-primary m3-btn-sm w-full" id="btn-load-sub">
+                            Choose subtitle file
+                          </button>
+                          <p class="popover-meta" id="sub-file-label">No subtitle file loaded</p>
+                          <div class="popover-row">
+                            <span class="popover-label">Display</span>
+                            <button type="button" class="seg-toggle" id="btn-sub-toggle" disabled>Off</button>
+                          </div>
+                          <div class="popover-section">
+                            <span class="popover-label">Size</span>
+                            <div class="segmented" role="group" aria-label="Subtitle size">
+                              <button type="button" class="seg-btn" data-sub-size="sm">S</button>
+                              <button type="button" class="seg-btn is-active" data-sub-size="md">M</button>
+                              <button type="button" class="seg-btn" data-sub-size="lg">L</button>
+                              <button type="button" class="seg-btn" data-sub-size="xl">XL</button>
+                            </div>
                           </div>
                         </div>
 
@@ -667,6 +674,10 @@
 
           <div class="viewer-meta-wrap">
             <div class="viewer-meta-card">
+              <div class="viewer-bottom-heading">
+                <div class="viewer-bottom-title" id="viewer-bottom-title">Connecting…</div>
+                <div class="viewer-bottom-subtitle" id="viewer-bottom-subtitle">Direct peer-to-peer</div>
+              </div>
               <div class="viewer-status-line">
                 <span class="live-dot" id="viewer-live-dot" data-state="waiting" aria-hidden="true"></span>
                 <span id="viewer-conn-text">Connecting…</span>
