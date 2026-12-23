@@ -1831,7 +1831,7 @@
         if (!els.videoEl.paused && !isAnyMenuOpen() && !state.isScrubbing) {
           els.playerShell.classList.add('controls-hidden');
         }
-      }, 3000);
+      }, 5000);
     }
   }
 
