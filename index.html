@@ -405,11 +405,6 @@
               </button>
             </div>
 
-            <!-- Subtitle Overlay -->
-            <div class="subtitle-overlay" id="subtitle-overlay" aria-live="off">
-              <span class="subtitle-text" id="subtitle-text" data-size="md"></span>
-            </div>
-
             <!-- Double-Tap Gesture Layer -->
             <div class="gesture-layer" id="gesture-layer">
               <div class="tap-zone" id="tap-zone-left" aria-hidden="true">
@@ -576,65 +571,10 @@
 
                   <div class="controls-right">
                     <div class="menu-anchor">
-                      <button type="button" class="ctrl-btn ctrl-text-btn" id="btn-audio-tracks" aria-label="Audio tracks" aria-haspopup="true" aria-expanded="false">
-                        Audio
-                      </button>
-                      <div class="popover popover-track-list hidden" id="menu-audio-tracks" role="menu" aria-label="Audio tracks">
-                        <div class="popover-header">Audio track</div>
-                        <div id="audio-track-options" class="track-options"></div>
-                      </div>
-                    </div>
-                    <div class="menu-anchor">
-                      <button type="button" class="ctrl-btn ctrl-text-btn" id="btn-subtitles" aria-label="Subtitles" aria-haspopup="true" aria-expanded="false">
-                        CC
-                      </button>
-                      <div class="popover hidden" id="menu-subtitles" role="dialog" aria-label="Subtitle settings">
-                        <div class="popover-header">
-                          <span>Subtitles & captions</span>
-                          <button type="button" class="btn-inline hidden" id="btn-sub-clear">Remove</button>
-                        </div>
-                        <div class="popover-section">
-                          <span class="popover-label">Video captions</span>
-                          <div id="caption-track-options" class="track-options"></div>
-                        </div>
-                        <div class="popover-section">
-                          <span class="popover-label">External subtitles</span>
-                          <input type="file" id="subtitle-file-input" class="sr-only" accept=".srt,.vtt,.lrc,text/vtt" />
-                          <button type="button" class="m3-btn m3-btn-primary m3-btn-sm w-full" id="btn-load-sub">
-                            Choose subtitle file
-                          </button>
-                          <p class="popover-meta" id="sub-file-label">No subtitle file loaded</p>
-                          <div class="popover-row">
-                            <span class="popover-label">Display</span>
-                            <button type="button" class="seg-toggle" id="btn-sub-toggle" disabled>Off</button>
-                          </div>
-                          <div class="popover-section">
-                            <span class="popover-label">Size</span>
-                            <div class="segmented" role="group" aria-label="Subtitle size">
-                              <button type="button" class="seg-btn" data-sub-size="sm">S</button>
-                              <button type="button" class="seg-btn is-active" data-sub-size="md">M</button>
-                              <button type="button" class="seg-btn" data-sub-size="lg">L</button>
-                              <button type="button" class="seg-btn" data-sub-size="xl">XL</button>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div class="popover-row">
-                          <span class="popover-label">Timing</span>
-                          <div class="offset-ctrl">
-                            <button type="button" class="seg-btn" id="btn-sub-minus" aria-label="Delay subtitles">−0.5s</button>
-                            <span class="mono offset-val" id="sub-offset-val">0.0s</span>
-                            <button type="button" class="seg-btn" id="btn-sub-plus" aria-label="Advance subtitles">+0.5s</button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="menu-anchor">
                       <button type="button" class="ctrl-btn ctrl-text-btn mono" id="btn-speed" aria-label="Playback speed" aria-haspopup="true" aria-expanded="false">
                         1×
                       </button>
-                      <div class="popover popover-narrow hidden" id="menu-speed" role="menu" aria-label="Playback speed options">
+                      <div class="popover popover-narrow player-speed-menu hidden" id="menu-speed" role="menu" aria-label="Playback speed options">
                         <button type="button" class="menu-item mono" data-speed="0.5">0.5×</button>
                         <button type="button" class="menu-item mono" data-speed="0.75">0.75×</button>
                         <button type="button" class="menu-item mono is-active" data-speed="1">1×</button>
@@ -644,13 +584,6 @@
                         <button type="button" class="menu-item mono" data-speed="2">2×</button>
                       </div>
                     </div>
-
-                    <button type="button" class="ctrl-btn" id="btn-pip" aria-label="Picture in picture" title="Picture-in-Picture">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2" y="3" width="20" height="14" rx="2" />
-                        <rect x="12" y="10" width="8" height="6" rx="1" fill="currentColor" stroke="none" />
-                      </svg>
-                    </button>
 
                     <button type="button" class="ctrl-btn" id="btn-fullscreen" aria-label="Toggle fullscreen" title="Fullscreen (F)">
                       <svg class="icon-fs-enter" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
