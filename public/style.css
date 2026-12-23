@@ -1732,3 +1732,111 @@ body.is-viewer-mode .toast {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Fullscreen responsive fit: use the actual dynamic viewport and keep controls
+   inside the safe area on phones/tablets, including landscape orientation. */
+.player-shell:fullscreen,
+.player-shell:-webkit-full-screen {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  width: 100dvw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  max-height: none;
+  max-width: none;
+  aspect-ratio: auto;
+  overflow: hidden;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  border-radius: 0;
+}
+
+.player-shell:fullscreen .video-el,
+.player-shell:-webkit-full-screen .video-el {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.player-shell:fullscreen .player-chrome,
+.player-shell:-webkit-full-screen .player-chrome {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.player-shell:fullscreen .player-chrome button,
+.player-shell:-webkit-full-screen .player-chrome button,
+.player-shell:fullscreen .player-chrome .seek-wrap,
+.player-shell:-webkit-full-screen .player-chrome .seek-wrap,
+.player-shell:fullscreen .player-chrome .menu-anchor,
+.player-shell:-webkit-full-screen .player-chrome .menu-anchor {
+  pointer-events: auto;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .player-shell:fullscreen .chrome-top,
+  .player-shell:-webkit-full-screen .chrome-top {
+    padding-top: max(6px, env(safe-area-inset-top, 0px));
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+  }
+
+  .player-shell:fullscreen .chrome-center,
+  .player-shell:-webkit-full-screen .chrome-center {
+    gap: clamp(12px, 4vw, 36px);
+  }
+
+  .player-shell:fullscreen .center-btn,
+  .player-shell:-webkit-full-screen .center-btn {
+    width: clamp(42px, 9vh, 64px);
+    height: clamp(42px, 9vh, 64px);
+  }
+
+  .player-shell:fullscreen .center-btn-play svg,
+  .player-shell:-webkit-full-screen .center-btn-play svg {
+    width: clamp(24px, 6vh, 32px);
+    height: clamp(24px, 6vh, 32px);
+  }
+
+  .player-shell:fullscreen .chrome-bottom,
+  .player-shell:-webkit-full-screen .chrome-bottom {
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+  }
+
+  .player-shell:fullscreen .ctrl-btn,
+  .player-shell:-webkit-full-screen .ctrl-btn {
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  .player-shell:fullscreen .volume-slider,
+  .player-shell:-webkit-full-screen .volume-slider {
+    width: clamp(48px, 12vw, 100px);
+  }
+}
+
+@media (max-width: 480px) {
+  .player-shell:fullscreen .chrome-title-block,
+  .player-shell:-webkit-full-screen .chrome-title-block {
+    min-width: 0;
+    max-width: 45vw;
+  }
+
+  .player-shell:fullscreen .chrome-title,
+  .player-shell:-webkit-full-screen .chrome-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
