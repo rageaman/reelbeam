@@ -176,7 +176,6 @@
 
     btnSmallPlay: $('btn-small-play'),
     btnMute: $('btn-mute'),
-    volumeSlider: $('volume-slider'),
     timeDisplay: $('time-display'),
 
     btnSpeed: $('btn-speed'),
@@ -1237,8 +1236,8 @@
   }
 
   function showSpinner(text, showRetry = false, showDownload = false) {
-    const isBuffering = text === 'Buffering…' || text === 'Seeking…';
-    els.playerShell.classList.toggle('is-buffering', isBuffering);
+    const spinnerOnly = !showRetry && !showDownload;
+    els.playerShell.classList.toggle('is-spinner-only', spinnerOnly);
     els.playerSpinnerText.textContent = text;
     els.spinnerRing.classList.toggle('hidden', showRetry || showDownload);
     els.btnViewerRetry.classList.toggle('hidden', !showRetry);
@@ -1248,7 +1247,7 @@
 
   function hideSpinner() {
     els.playerSpinner.classList.add('hidden');
-    els.playerShell.classList.remove('is-buffering');
+    els.playerShell.classList.remove('is-spinner-only');
   }
 
   function triggerDirectDownload() {
@@ -1584,7 +1583,7 @@
     els.fileStage.classList.add('hidden');
     els.videoEl.classList.remove('hidden');
     state.isLocked = false;
-    els.playerShell.classList.remove('is-locked', 'controls-hidden', 'is-buffering');
+    els.playerShell.classList.remove('is-locked', 'controls-hidden', 'is-spinner-only');
     els.lockOverlay.classList.add('hidden');
     updatePlayIcons();
   }
@@ -1600,7 +1599,6 @@
     const muted = els.videoEl.muted || els.videoEl.volume === 0;
     document.querySelectorAll('.icon-vol-on').forEach((el) => el.classList.toggle('hidden', muted));
     document.querySelectorAll('.icon-vol-off').forEach((el) => el.classList.toggle('hidden', !muted));
-    els.volumeSlider.value = muted ? '0' : String(els.videoEl.volume);
     els.btnMute.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
   }
 
@@ -2105,14 +2103,6 @@
       updateMuteIcons();
       revealControls();
     });
-    els.volumeSlider.addEventListener('input', () => {
-      const val = Number(els.volumeSlider.value);
-      v.volume = val;
-      v.muted = val === 0;
-      updateMuteIcons();
-      revealControls();
-    });
-
     els.btnFullscreen.addEventListener('click', toggleFullscreen);
     document.addEventListener('fullscreenchange', updateFullscreenIcons);
     document.addEventListener('webkitfullscreenchange', updateFullscreenIcons);
@@ -2270,18 +2260,6 @@
         e.preventDefault();
         skipBy(10);
         showSkipRipple('right', 10);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        v.muted = false;
-        v.volume = Math.min(1, Math.round((v.volume + 0.05) * 100) / 100);
-        updateMuteIcons();
-        revealControls();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        v.volume = Math.max(0, Math.round((v.volume - 0.05) * 100) / 100);
-        if (v.volume === 0) v.muted = true;
-        updateMuteIcons();
-        revealControls();
       } else if (key === 'f' && state.viewerMeta?.kind === 'video') {
         e.preventDefault();
         toggleFullscreen();
