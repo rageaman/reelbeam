@@ -81,16 +81,18 @@ ReelBeam is designed for direct peer-to-peer sharing. Your selected content is n
 
 Only share files with people you trust.
 
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
-
-## 👨‍💻 Author
-
-Created by [Aman Kumar](https://github.com/rageaman).
-
 ---
 
 <div align="center">
+
+### 👨‍💻 Author
+
+**[Aman Kumar](https://github.com/rageaman)**
+
+### 📄 License
+
+**[MIT License](LICENSE)**
+
 Made with ❤️ for easy device-to-device sharing.
+
 </div>
