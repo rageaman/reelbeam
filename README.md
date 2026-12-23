@@ -195,10 +195,6 @@ Contributions, suggestions and improvements are welcome.
   <a href="https://github.com/rageaman/reelbeam">
     <img src="https://img.shields.io/badge/%E2%98%85%20STAR%20THIS%20REPOSITORY-6e40c9?style=for-the-badge&labelColor=24292f&logo=github&logoColor=white" alt="Star this repository">
   </a>
-  &nbsp;
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License">
-  </a>
 </p>
 
 ---
